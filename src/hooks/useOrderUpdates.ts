@@ -56,5 +56,5 @@ export function useOrderUpdates() {
     scheduleNext();
     return () => clearTimeout(timeoutId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [orders.length > 0]);
+  }, [orders.length]);
 }

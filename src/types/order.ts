@@ -39,4 +39,5 @@ export interface UIState {
   filterType: OrderType | "All";
   searchQuery: string;
   highlightedOrderIds: Set<string>;
+  isLiveUpdatesEnabled: boolean;
 }

@@ -1,6 +1,6 @@
 # Aumet — Real-Time Orders Dashboard
 
-A performant, real-time pharmacy orders management dashboard built with **Next.js 15**, **TypeScript**, **Zustand**, and **TanStack Virtual**.
+A performant, real-time pharmacy orders management dashboard built with **Next.js 16**, **TypeScript**, **Zustand**, and **TanStack Virtual**.
 
 ---
 

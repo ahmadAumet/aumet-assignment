@@ -8,8 +8,6 @@ import { formatCurrency, formatDate } from "@/utils/formatters";
 import { X, Package, CheckCircle, XCircle } from "lucide-react";
 import { clsx } from "clsx";
 
-const ACTIONABLE_STATUSES: OrderStatus[] = ["Completed", "Cancelled"];
-
 export function OrderDetailsPanel() {
   const { selectedOrder, isOpen, closeDetails, updateStatus } =
     useOrderDetails();
