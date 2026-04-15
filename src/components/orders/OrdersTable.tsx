@@ -18,12 +18,6 @@ const COLUMNS = [
   { label: "Date", className: "w-[160px] text-right" },
 ];
 
-/**
- * PERFORMANCE: TanStack Virtualizer renders only the rows currently
- * visible in the viewport (+ overscan buffer). Rendering 1000 DOM nodes
- * at once would make initial paint and every update sluggish.
- * With virtualisation the DOM node count stays ~20 regardless of dataset size.
- */
 export function OrdersTable() {
   const orders = useFilteredOrders();
   const selectedOrderId = useUIStore((s) => s.selectedOrderId);

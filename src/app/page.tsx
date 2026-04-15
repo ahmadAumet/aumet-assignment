@@ -10,21 +10,14 @@ import { StatsBar } from "@/components/orders/StatsBar";
 import { generateOrders } from "@/services/mockData";
 import { Activity } from "lucide-react";
 
-/**
- * Root page component.
- * Initialises 1000 mock orders once on mount and starts the live update loop.
- */
 export default function DashboardPage() {
   const initOrders = useOrdersStore((s) => s.initOrders);
   const isLoading = useOrdersStore((s) => s.isLoading);
 
-  // Kick off real-time simulation
   useOrderUpdates();
 
   useEffect(() => {
-    // Generate outside render to avoid blocking paint
-    const orders = generateOrders(1000);
-    initOrders(orders);
+    initOrders(generateOrders(1000));
   }, [initOrders]);
 
   return (

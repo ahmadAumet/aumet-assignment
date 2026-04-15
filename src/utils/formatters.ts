@@ -10,11 +10,7 @@ export function formatCurrency(amount: number): string {
 }
 
 export function formatDate(isoString: string): string {
-  try {
-    return format(new Date(isoString), "dd MMM yyyy, HH:mm");
-  } catch {
-    return isoString;
-  }
+  return format(new Date(isoString), "dd MMM yyyy, HH:mm");
 }
 
 export const STATUS_COLORS: Record<OrderStatus, string> = {

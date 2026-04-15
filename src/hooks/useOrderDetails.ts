@@ -1,46 +1,33 @@
 import { useCallback } from "react";
 import { useOrdersStore } from "@/store/ordersStore";
 import { useUIStore } from "@/store/uiStore";
-import { Order, OrderStatus } from "@/types/order";
+import { OrderStatus } from "@/types/order";
 
-interface UseOrderDetailsReturn {
-  selectedOrder: Order | null;
-  isOpen: boolean;
-  openDetails: (id: string) => void;
-  closeDetails: () => void;
-  updateStatus: (status: OrderStatus) => void;
-}
-
-export function useOrderDetails(): UseOrderDetailsReturn {
-  const orders = useOrdersStore((state) => state.orders);
-  const updateOrderStatus = useOrdersStore((state) => state.updateOrderStatus);
-  const selectedOrderId = useUIStore((state) => state.selectedOrderId);
-  const isOpen = useUIStore((state) => state.isDetailsPanelOpen);
-  const selectOrder = useUIStore((state) => state.selectOrder);
-  const closeDetailsPanel = useUIStore((state) => state.closeDetailsPanel);
+// Convenience hook that wires up the detail panel logic in one place
+export function useOrderDetails() {
+  const orders = useOrdersStore((s) => s.orders);
+  const updateOrderStatus = useOrdersStore((s) => s.updateOrderStatus);
+  const selectedOrderId = useUIStore((s) => s.selectedOrderId);
+  const isOpen = useUIStore((s) => s.isDetailsPanelOpen);
+  const selectOrder = useUIStore((s) => s.selectOrder);
+  const closeDetails = useUIStore((s) => s.closeDetailsPanel);
 
   const selectedOrder = selectedOrderId
-    ? (orders.find((o) => o.id === selectedOrderId) ?? null)
+    ? orders.find((o) => o.id === selectedOrderId) ?? null
     : null;
-
-  const openDetails = useCallback(
-    (id: string) => selectOrder(id),
-    [selectOrder]
-  );
-
-  const closeDetails = useCallback(
-    () => closeDetailsPanel(),
-    [closeDetailsPanel]
-  );
 
   const updateStatus = useCallback(
     (status: OrderStatus) => {
-      if (selectedOrderId) {
-        updateOrderStatus(selectedOrderId, status);
-      }
+      if (selectedOrderId) updateOrderStatus(selectedOrderId, status);
     },
     [selectedOrderId, updateOrderStatus]
   );
 
-  return { selectedOrder, isOpen, openDetails, closeDetails, updateStatus };
+  return {
+    selectedOrder,
+    isOpen,
+    openDetails: selectOrder,
+    closeDetails,
+    updateStatus,
+  };
 }

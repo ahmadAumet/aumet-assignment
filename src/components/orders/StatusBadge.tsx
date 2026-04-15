@@ -11,7 +11,6 @@ interface TypeBadgeProps {
   type: OrderType;
 }
 
-// memo prevents re-render when parent re-renders but these props haven't changed
 export const StatusBadge = memo(function StatusBadge({ status }: StatusBadgeProps) {
   return <Badge label={status} className={STATUS_COLORS[status]} />;
 });

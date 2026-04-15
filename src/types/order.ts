@@ -30,14 +30,3 @@ export interface OrderUpdate {
   amount?: number;
   timestamp: number;
 }
-
-// Separate UI state from server/data state
-export interface UIState {
-  selectedOrderId: string | null;
-  isDetailsPanelOpen: boolean;
-  filterStatus: OrderStatus | "All";
-  filterType: OrderType | "All";
-  searchQuery: string;
-  highlightedOrderIds: Set<string>;
-  isLiveUpdatesEnabled: boolean;
-}

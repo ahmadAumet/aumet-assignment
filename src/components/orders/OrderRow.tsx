@@ -12,11 +12,6 @@ interface OrderRowProps {
   style?: React.CSSProperties;
 }
 
-/**
- * Wrapped with React.memo so only rows whose props actually change get
- * re-rendered during real-time updates. With 1000 rows, skipping
- * 997 renders per update cycle has measurable impact.
- */
 export const OrderRow = memo(function OrderRow({
   order,
   isSelected,

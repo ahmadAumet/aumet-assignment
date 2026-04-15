@@ -1,11 +1,5 @@
-/**
- * UI STATE STORE
- *
- * Holds purely client-side interaction state: which panel is open,
- * which row is selected, active filters, transient highlights.
- * This store never touches server data — it only controls what the
- * user sees and how they interact with the interface.
- */
+// UI state — selection, filters, panel visibility, highlights.
+// No business logic lives here, just what the user is looking at.
 import { create } from "zustand";
 import { OrderStatus, OrderType } from "@/types/order";
 
@@ -17,8 +11,6 @@ interface UIState {
   searchQuery: string;
   highlightedOrderIds: Set<string>;
   isLiveUpdatesEnabled: boolean;
-
-  // Actions
   selectOrder: (id: string | null) => void;
   closeDetailsPanel: () => void;
   setFilterStatus: (status: OrderStatus | "All") => void;

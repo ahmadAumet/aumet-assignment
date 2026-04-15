@@ -1,5 +1,3 @@
-"use client";
-
 import { useMemo } from "react";
 import { useOrdersStore } from "@/store/ordersStore";
 import { formatCurrency } from "@/utils/formatters";

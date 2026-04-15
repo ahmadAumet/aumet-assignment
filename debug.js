@@ -1,79 +1,57 @@
-/**
- * debug.js — Bug Fix Section
- *
- * Each section below shows:
- *  1. A buggy function
- *  2. The fixed version
- *  3. Explanation of what was wrong and why it matters
- */
+/*
+  debug.js — Bug Fix Section
 
-// ─────────────────────────────────────────────────────────────────────────────
-// BUG #1 — Async loop with closure captures wrong variable
-// ─────────────────────────────────────────────────────────────────────────────
+  Four real bugs I've run into, with buggy + fixed versions and explanations.
+  Run: node debug.js
+*/
 
-// BUGGY VERSION
-// Problem: `var` is function-scoped, not block-scoped.
-// By the time each setTimeout fires, the loop has already finished
-// and `i` is 5 for every callback.
+// ── Bug #1: Closure captures wrong value in async loop ──
+
+// BUGGY: `var` is function-scoped so by the time the timeouts fire,
+// the loop is done and i === 5 for all of them.
 function buggy_printWithDelay() {
   for (var i = 0; i < 5; i++) {
     setTimeout(function () {
-      console.log("Index:", i); // always prints "Index: 5"
+      console.log("Index:", i); // always "Index: 5"
     }, i * 100);
   }
 }
 
-// FIXED VERSION
-// Fix: replace `var` with `let`. `let` creates a new binding per
-// iteration of the loop, so each closure captures its own `i`.
+// FIXED: `let` is block-scoped — each iteration gets its own i
 function fixed_printWithDelay() {
   for (let i = 0; i < 5; i++) {
     setTimeout(function () {
-      console.log("Index:", i); // correctly prints 0, 1, 2, 3, 4
+      console.log("Index:", i); // 0, 1, 2, 3, 4
     }, i * 100);
   }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// BUG #2 — Mutating state directly instead of returning a new object
-// ─────────────────────────────────────────────────────────────────────────────
+// ── Bug #2: Mutating state directly ──
 
-// BUGGY VERSION
-// Problem: The function mutates `order.status` in place.
-// In React / Redux / Zustand, mutating existing objects breaks reference
-// equality checks, so components or selectors that rely on === comparison
-// will NOT detect the change and will not re-render.
+// BUGGY: mutates the original object. React/Zustand use reference equality
+// to detect changes, so this looks like "nothing changed" to them.
 function buggy_updateOrderStatus(order, newStatus) {
-  order.status = newStatus; // direct mutation — breaks immutability
-  return order;
+  order.status = newStatus;
+  return order; // same reference — React won't re-render
 }
 
-// FIXED VERSION
-// Fix: Return a shallow copy of the object with the updated field.
-// The new reference signals to state management that something changed.
+// FIXED: return a new object. New reference = React knows to re-render.
 function fixed_updateOrderStatus(order, newStatus) {
   return { ...order, status: newStatus };
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// BUG #3 — Race condition in async order fetching
-// ─────────────────────────────────────────────────────────────────────────────
+// ── Bug #3: Race condition in async fetching ──
 
-// BUGGY VERSION
-// Problem: If the user changes `orderId` quickly, multiple in-flight fetch
-// calls can resolve out-of-order. The last setState call wins — which may
-// be an older response, stale data overwriting newer data.
+// BUGGY: if user switches orders quickly, a slow response from the first
+// fetch can arrive after the second one and overwrite it with stale data.
 async function buggy_fetchOrder(orderId, setState) {
-  const response = await fetch(`/api/orders/${orderId}`);
-  const data = await response.json();
-  setState(data); // could be from a stale request
+  const res = await fetch(`/api/orders/${orderId}`);
+  const data = await res.json();
+  setState(data); // might be stale if a newer request already finished
 }
 
-// FIXED VERSION
-// Fix: Use an AbortController to cancel the previous request before
-// starting a new one. The cleanup function (returned for useEffect) calls
-// abort(), causing the stale fetch to reject, and setState is never called
-// with outdated data.
+// FIXED: cancel the previous request with AbortController so only the
+// latest one can call setState.
 function fixed_fetchOrder(orderId, setState) {
   const controller = new AbortController();
 
@@ -81,64 +59,51 @@ function fixed_fetchOrder(orderId, setState) {
     .then((res) => res.json())
     .then((data) => setState(data))
     .catch((err) => {
-      if (err.name !== "AbortError") {
-        console.error("Fetch failed:", err);
-      }
-      // AbortError is expected and intentional — do nothing
+      // AbortError is expected when we cancel — ignore it
+      if (err.name !== "AbortError") console.error("Fetch failed:", err);
     });
 
-  // Return cleanup function for useEffect
+  // return cleanup fn for useEffect
   return () => controller.abort();
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// BUG #4 — Off-by-one in pagination calculation
-// ─────────────────────────────────────────────────────────────────────────────
+// ── Bug #4: Off-by-one in pagination ──
 
-// BUGGY VERSION
-// Problem: When totalItems is exactly divisible by pageSize (e.g. 100 / 10),
-// this returns 11 instead of 10. The last "page" would be empty.
+// BUGGY: Math.floor(100/10) + 1 = 11, but there are only 10 pages.
+// The +1 overcounts when total is exactly divisible by pageSize.
 function buggy_getTotalPages(totalItems, pageSize) {
   return Math.floor(totalItems / pageSize) + 1;
 }
 
-// FIXED VERSION
-// Fix: Use Math.ceil which naturally handles the edge case:
-//   Math.ceil(100 / 10) === 10  ✓
-//   Math.ceil(101 / 10) === 11  ✓
+// FIXED: Math.ceil handles both cases correctly
 function fixed_getTotalPages(totalItems, pageSize) {
   return Math.ceil(totalItems / pageSize);
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Quick self-test (run with: node debug.js)
-// ─────────────────────────────────────────────────────────────────────────────
+// ── Quick verification ──
+
 console.log("=== Bug Fix Verification ===\n");
 
-// Test Bug #2
+// Bug #2: mutation check
 const order = { id: "ORD-001", status: "Pending", amount: 500 };
 const buggyResult = buggy_updateOrderStatus(order, "Completed");
-console.log(
-  "Bug #2 (mutation) — same reference?",
-  buggyResult === order // true — mutation, dangerous for React state
-);
+console.log("Bug #2 — same reference after mutation?", buggyResult === order); // true (bad)
 
 const freshOrder = { id: "ORD-001", status: "Pending", amount: 500 };
 const fixedResult = fixed_updateOrderStatus(freshOrder, "Completed");
 console.log(
-  "Fix #2 (immutable) — new reference?",
-  fixedResult !== freshOrder, // true — safe for React state
-  "| new status:", fixedResult.status
+  "Fix #2 — new reference?",
+  fixedResult !== freshOrder, // true (good)
+  "| status:", fixedResult.status
 );
 
-// Test Bug #4
+// Bug #4: pagination
 console.log("\nBug #4 — getTotalPages(100, 10):");
 console.log("  Buggy:", buggy_getTotalPages(100, 10)); // 11 (wrong)
 console.log("  Fixed:", fixed_getTotalPages(100, 10)); // 10 (correct)
+console.log("getTotalPages(101, 10):");
+console.log("  Buggy:", buggy_getTotalPages(101, 10)); // 11
+console.log("  Fixed:", fixed_getTotalPages(101, 10)); // 11
 
-console.log("\ngetTotalPages(101, 10):");
-console.log("  Buggy:", buggy_getTotalPages(101, 10)); // 11 (correct by accident)
-console.log("  Fixed:", fixed_getTotalPages(101, 10)); // 11 (correct)
-
-console.log("\n=== Run fixed_printWithDelay() to see async fix ===");
+console.log("\n=== Async fix demo (watch the order of indices): ===");
 fixed_printWithDelay();
